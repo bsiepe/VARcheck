@@ -1,0 +1,10 @@
+# Normalize line endings: LF in the repository and in the working tree
+* text=auto eol=lf
+
+# Binary files: never convert
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.rds binary
+*.rda binary
