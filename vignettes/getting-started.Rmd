@@ -31,7 +31,7 @@ set.seed(35032)
 
 ## Creating a `var_data` object
 
-`new_var_data()` takes three required inputs (empirical data, model predictions, and residuals), each as a `T × p` numeric matrix (time points × variables). Simulated data for posterior predictive checks is optional but enables the rightmost column of the diagnostic grid.
+`new_var_data()` takes three required inputs (empirical data, model predictions, and residuals), each as a `T × p` numeric matrix (time points × variables). Simulated data for posterior predictive checks is optional but enables the rightmost column of the diagnostic grid. If observations are unequally spaced, pass their measurement times via the optional `time` argument to show them on the x-axis.
 
 The example below simulates a simple four-variable VAR(1) process directly, without any modelling package.
 

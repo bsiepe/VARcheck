@@ -88,3 +88,19 @@ test_that("title argument is accepted", {
 test_that("error when data is not var_data", {
   expect_error(plot_var_check(list(a = 1)), "var_data")
 })
+
+test_that("time-series panels draw the selected subject's time", {
+  m <- list(matrix(rnorm(20), 10, 2), matrix(rnorm(20), 10, 2))
+  times <- list(1:10, cumsum(1:10))
+  # positions of the data, residual, and simulated line panels in the first row
+  drawn_x <- function(vd) {
+    row <- plot_var_check(vd, subject = 2)[[2]]
+    lapply(c(2, 4, 7), \(i) as.numeric(ggplot2::layer_data(row[[i]])$x))
+  }
+
+  with_time <- drawn_x(new_var_data(m, m, m, m, time = times))
+  expect_equal(with_time, rep(list(as.numeric(times[[2]])), 3))
+
+  without_time <- drawn_x(new_var_data(m, m, m, m))
+  expect_equal(without_time, rep(list(as.numeric(1:10)), 3))
+})

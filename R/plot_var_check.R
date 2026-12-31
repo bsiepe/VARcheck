@@ -146,6 +146,8 @@ plot_var_check <- function(
     NULL
   }
 
+  time <- if (is.null(data$time)) seq_len(nrow(emp_mat)) else data$time[[subj]]
+
   # Inform once if NAs are present across any of the plotted matrices
   all_vals <- c(emp_mat, pred_mat, res_mat, sim_mat)
   n_na <- sum(is.na(all_vals))
@@ -202,6 +204,7 @@ plot_var_check <- function(
       pred = pred_mat[, i],
       res = res_mat[, i],
       sim = if (!is.null(sim_mat)) sim_mat[, i] else NULL,
+      time = time,
       panels = panels,
       colors = colors,
       base_theme = base_theme,

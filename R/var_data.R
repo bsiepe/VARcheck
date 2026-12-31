@@ -11,6 +11,45 @@
   }
 }
 
+.coerce_time <- function(x) {
+  if (is.numeric(x)) x <- list(x)
+  is_num_vec <- \(v) is.numeric(v) && length(dim(v)) < 2
+  if (!is.list(x) || !all(vapply(x, is_num_vec, logical(1)))) {
+    stop(
+      "`time` must be a numeric vector or a list of numeric vectors. ",
+      "Convert dates with `as.numeric()`.",
+      call. = FALSE
+    )
+  }
+  # drops attributes such as ts, which ggplot2 cannot scale
+  lapply(x, as.numeric)
+}
+
+.validate_time <- function(time, empirical) {
+  if (length(time) != length(empirical)) {
+    stop(
+      "`time` must have the same number of subjects as `empirical`.",
+      call. = FALSE
+    )
+  }
+  for (i in seq_along(time)) {
+    if (length(time[[i]]) != nrow(empirical[[i]])) {
+      stop(
+        "`time` subject ", i,
+        " must have one value per row of `empirical`.",
+        call. = FALSE
+      )
+    }
+    if (!all(is.finite(time[[i]])) || is.unsorted(time[[i]])) {
+      stop(
+        "`time` subject ", i,
+        " must be sorted in increasing order, with only finite values.",
+        call. = FALSE
+      )
+    }
+  }
+}
+
 .validate_var_data <- function(x) {
   n_subj <- length(x$empirical)
   n_vars <- ncol(x$empirical[[1]])
@@ -53,6 +92,8 @@
     }
   }
 
+  if (!is.null(x$time)) .validate_time(x$time, x$empirical)
+
   invisible(x)
 }
 
@@ -72,6 +113,12 @@
 #'   `"simulated"` panel.
 #' @param var_names Optional character vector of length `p` with variable
 #'   names used as plot labels. Defaults to `"V1"`, `"V2"`, etc.
+#' @param time Optional numeric vector or list of numeric vectors (one per
+#'   subject) with the measurement time of each row, sorted in increasing
+#'   order (ties are allowed). Convert dates with `as.numeric()`. Used for the
+#'   x-axis of the time-series panels, which is useful for unequally spaced
+#'   observations. Defaults to the row index. Does not affect the AR(1)
+#'   coefficient, which always compares consecutive rows.
 #'
 #' @return An object of class `var_data`.
 #' @export
@@ -88,11 +135,13 @@ new_var_data <- function(
     predicted,
     residuals,
     simulated = NULL,
-    var_names = NULL) {
+    var_names = NULL,
+    time = NULL) {
   empirical <- .coerce_to_list(empirical, "empirical")
   predicted <- .coerce_to_list(predicted, "predicted")
   residuals <- .coerce_to_list(residuals, "residuals")
   if (!is.null(simulated)) simulated <- .coerce_to_list(simulated, "simulated")
+  if (!is.null(time)) time <- .coerce_time(time)
 
   n_vars <- ncol(empirical[[1]])
 
@@ -113,6 +162,7 @@ new_var_data <- function(
       residuals = residuals,
       simulated = simulated,
       var_names = var_names,
+      time = time,
       n_subjects = length(empirical),
       n_vars = n_vars
     ),

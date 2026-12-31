@@ -99,3 +99,37 @@ test_that("print method outputs var_data header", {
   expect_output(print(vd), "<var_data>")
   expect_output(print(vd), "X, Y")
 })
+
+test_that("time defaults to NULL", {
+  expect_null(new_var_data(rmat(), rmat(), rmat())$time)
+})
+
+test_that("time vector is coerced to length-1 list", {
+  vd <- new_var_data(rmat(), rmat(), rmat(), time = 1:50 / 2)
+  expect_equal(vd$time, list(1:50 / 2))
+})
+
+test_that("time list supports subjects of different length", {
+  m <- list(rmat(T = 50), rmat(T = 40))
+  vd <- new_var_data(m, m, m, time = list(1:50, 1:40))
+  expect_length(vd$time, 2L)
+})
+
+test_that("tied times are allowed", {
+  m <- rmat(T = 3)
+  expect_equal(new_var_data(m, m, m, time = c(1, 1, 2))$time, list(c(1, 1, 2)))
+})
+
+test_that("invalid time errors", {
+  m <- rmat(T = 3)
+  expect_error(new_var_data(m, m, m, time = c("a", "b", "c")), "numeric vector")
+  expect_error(new_var_data(m, m, m, time = 1:2), "one value per row")
+  expect_error(new_var_data(m, m, m, time = c(1, 3, 2)), "sorted")
+  expect_error(new_var_data(m, m, m, time = c(1, NA, 3)), "finite")
+  expect_error(new_var_data(m, m, m, time = matrix(1:3, 1)), "numeric vector")
+  expect_error(new_var_data(m, m, m, time = Sys.Date() + 1:3), "as.numeric")
+  expect_error(
+    new_var_data(list(m, m), list(m, m), list(m, m), time = list(1:3)),
+    "number of subjects"
+  )
+})
