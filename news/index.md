@@ -2,6 +2,8 @@
 
 ## VARcheck 0.1.1
 
+CRAN release: 2026-07-13
+
 - Fixed axis orientation in the scatter panel: predictions are now on
   the x-axis and residuals on the y-axis, consistent with the other
   panels and the conventional residuals-vs-predictions plot.
