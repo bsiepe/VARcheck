@@ -206,6 +206,62 @@ check_df_all <- new_var_data(
 plot_var_check(check_df_all, subject = 3)
 ```
 
+## Using ctsem outputs
+
+If you fit a continuous-time model with [ctsem](https://cran.r-project.org/package=ctsem), `ctKalman()` returns the observed values, one-step-ahead predictions, and residuals in one long data frame. The code below reshapes them into one matrix per subject. Set `subjects` explicitly, because `ctKalman()` only returns the first subject by default. With `timestep = "asdata"`, it returns estimates only at the observed time points instead of adding interpolated ones.
+
+Assume you have a fitted ctsem model called `fit`:
+
+```{r ctsem-extract, eval = FALSE}
+library(ctsem)
+
+idmap <- fit$setup$idmap
+ids   <- as.character(idmap$original)
+k     <- ctKalman(fit, subjects = ids, timestep = "asdata")
+sim   <- ctGenerateFromFit(fit, nsamples = 1)$generated$Y
+vars  <- unique(k$Row[k$Element == "y"])
+```
+
+Three short helpers extract the matrices and measurement times for a single subject:
+
+```{r ctsem-helpers, eval = FALSE}
+to_matrix <- function(id, element) {
+  d <- k[k$Element == element & k$Subject == id, ]
+  tapply(d$value, list(d$Obs, factor(d$Row, vars)), identity)
+}
+
+sim_matrix <- function(id) {
+  subject <- idmap$new[match(id, idmap$original)]
+  rows <- which(fit$standata$subject == subject)
+  matrix(sim[1, rows, ], ncol = length(vars))
+}
+
+obs_time <- function(id) {
+  k$Time[k$Element == "y" & k$Row == vars[1] & k$Subject == id]
+}
+```
+
+Apply them to all subjects and plot any individual with `subject = i`, where `i` is the position in `ids`:
+
+```{r ctsem-plot, eval = FALSE}
+check_df_ct <- new_var_data(
+  empirical = lapply(ids, to_matrix, "y"),
+  predicted = lapply(ids, to_matrix, "yprior"),
+  residuals = lapply(ids, to_matrix, "errprior"),
+  simulated = lapply(ids, sim_matrix),
+  var_names = vars,
+  time = lapply(ids, obs_time)
+)
+
+plot_var_check(check_df_ct, subject = 1)
+```
+
+Keep the following in mind when reading the plots for a ctsem model:
+
+- **Residual autocorrelation.** The AR(1) coefficient compares consecutive observations, regardless of the time between them. For a correctly specified model, values close to zero are still expected in reasonably long series. In short series, the estimate tends to be slightly negative.
+- **Residuals.** The uncertainty of a prediction depends on the time since the last observation, and is usually largest for a subject's first observation. The spread of the residuals can therefore vary over time even if the model is correctly specified.
+- **Simulated data.** For models with individual differences fitted with ctsem's default optimization, `ctGenerateFromFit()` draws new values for the random effects. The simulated panel then shows a new person from the estimated population, so a difference in mean level from the observed series does not by itself indicate misfit.
+
 
 ## Reference
 
