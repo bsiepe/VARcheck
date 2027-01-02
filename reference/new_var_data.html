@@ -61,7 +61,8 @@ coerced to a length-1 list automatically.</p>
 <span>  <span class="va">predicted</span>,</span>
 <span>  <span class="va">residuals</span>,</span>
 <span>  simulated <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  var_names <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  var_names <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  time <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'var_data'</span></span>
@@ -94,6 +95,15 @@ simulated from the fitted model. Required only when plotting the
 <dt id="arg-var-names">var_names<a class="anchor" aria-label="anchor" href="#arg-var-names"></a></dt>
 <dd><p>Optional character vector of length `p` with variable
 names used as plot labels. Defaults to `"V1"`, `"V2"`, etc.</p></dd>
+
+
+<dt id="arg-time">time<a class="anchor" aria-label="anchor" href="#arg-time"></a></dt>
+<dd><p>Optional numeric vector or list of numeric vectors (one per
+subject) with the measurement time of each row, sorted in increasing
+order (ties are allowed). Convert dates with `as.numeric()`. Used for the
+x-axis of the time-series panels, which is useful for unequally spaced
+observations. Defaults to the row index. Does not affect the AR(1)
+coefficient, which always compares consecutive rows.</p></dd>
 
 
 <dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>

@@ -90,7 +90,9 @@ into a structured plot.</p>
 data, model predictions, and residuals), each as a <code>T × p</code>
 numeric matrix (time points × variables). Simulated data for posterior
 predictive checks is optional but enables the rightmost column of the
-diagnostic grid.</p>
+diagnostic grid. If observations are unequally spaced, pass their
+measurement times via the optional <code>time</code> argument to show
+them on the x-axis.</p>
 <p>The example below simulates a simple four-variable VAR(1) process
 directly, without any modelling package.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
@@ -277,6 +279,76 @@ later with <code>subject = i</code>.</p>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/plot_var_check.html">plot_var_check</a></span><span class="op">(</span><span class="va">check_df_all</span>, subject <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="using-ctsem-outputs">Using ctsem outputs<a class="anchor" aria-label="anchor" href="#using-ctsem-outputs"></a>
+</h2>
+<p>If you fit a continuous-time model with <a href="https://cran.r-project.org/package=ctsem" class="external-link">ctsem</a>,
+<code>ctKalman()</code> returns the observed values, one-step-ahead
+predictions, and residuals in one long data frame. The code below
+reshapes them into one matrix per subject. Set <code>subjects</code>
+explicitly, because <code>ctKalman()</code> only returns the first
+subject by default. With <code>timestep = "asdata"</code>, it returns
+estimates only at the observed time points instead of adding
+interpolated ones.</p>
+<p>This section is based on ctsem version 3.11.1. Other versions may
+require small changes to the code.</p>
+<p>Assume you have a fitted ctsem model called <code>fit</code>:</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/cdriveraus/ctsem" class="external-link">ctsem</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">idmap</span> <span class="op">&lt;-</span> <span class="va">fit</span><span class="op">$</span><span class="va">setup</span><span class="op">$</span><span class="va">idmap</span></span>
+<span><span class="va">ids</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">idmap</span><span class="op">$</span><span class="va">original</span><span class="op">)</span></span>
+<span><span class="va">k</span>     <span class="op">&lt;-</span> <span class="fu">ctKalman</span><span class="op">(</span><span class="va">fit</span>, subjects <span class="op">=</span> <span class="va">ids</span>, timestep <span class="op">=</span> <span class="st">"asdata"</span><span class="op">)</span></span>
+<span><span class="va">sim</span>   <span class="op">&lt;-</span> <span class="fu">ctGenerateFromFit</span><span class="op">(</span><span class="va">fit</span>, nsamples <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">$</span><span class="va">generated</span><span class="op">$</span><span class="va">Y</span></span>
+<span><span class="va">vars</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">k</span><span class="op">$</span><span class="va">Row</span><span class="op">[</span><span class="va">k</span><span class="op">$</span><span class="va">Element</span> <span class="op">==</span> <span class="st">"y"</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
+<p>Three short helpers extract the matrices and measurement times for a
+single subject:</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">to_matrix</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">id</span>, <span class="va">element</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="va">k</span><span class="op">[</span><span class="va">k</span><span class="op">$</span><span class="va">Element</span> <span class="op">==</span> <span class="va">element</span> <span class="op">&amp;</span> <span class="va">k</span><span class="op">$</span><span class="va">Subject</span> <span class="op">==</span> <span class="va">id</span>, <span class="op">]</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">value</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">Obs</span>, <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">Row</span>, <span class="va">vars</span><span class="op">)</span><span class="op">)</span>, <span class="va">identity</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">sim_matrix</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">id</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">subject</span> <span class="op">&lt;-</span> <span class="va">idmap</span><span class="op">$</span><span class="va">new</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">idmap</span><span class="op">$</span><span class="va">original</span><span class="op">)</span><span class="op">]</span></span>
+<span>  <span class="va">rows</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">standata</span><span class="op">$</span><span class="va">subject</span> <span class="op">==</span> <span class="va">subject</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="va">sim</span><span class="op">[</span><span class="fl">1</span>, <span class="va">rows</span>, <span class="op">]</span>, ncol <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">vars</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">obs_time</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">id</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">k</span><span class="op">$</span><span class="va">Time</span><span class="op">[</span><span class="va">k</span><span class="op">$</span><span class="va">Element</span> <span class="op">==</span> <span class="st">"y"</span> <span class="op">&amp;</span> <span class="va">k</span><span class="op">$</span><span class="va">Row</span> <span class="op">==</span> <span class="va">vars</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">&amp;</span> <span class="va">k</span><span class="op">$</span><span class="va">Subject</span> <span class="op">==</span> <span class="va">id</span><span class="op">]</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<p>Apply them to all subjects and plot any individual with
+<code>subject = i</code>, where <code>i</code> is the position in
+<code>ids</code>:</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">check_df_ct</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/new_var_data.html">new_var_data</a></span><span class="op">(</span></span>
+<span>  empirical <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">ids</span>, <span class="va">to_matrix</span>, <span class="st">"y"</span><span class="op">)</span>,</span>
+<span>  predicted <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">ids</span>, <span class="va">to_matrix</span>, <span class="st">"yprior"</span><span class="op">)</span>,</span>
+<span>  residuals <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">ids</span>, <span class="va">to_matrix</span>, <span class="st">"errprior"</span><span class="op">)</span>,</span>
+<span>  simulated <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">ids</span>, <span class="va">sim_matrix</span><span class="op">)</span>,</span>
+<span>  var_names <span class="op">=</span> <span class="va">vars</span>,</span>
+<span>  time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">ids</span>, <span class="va">obs_time</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/plot_var_check.html">plot_var_check</a></span><span class="op">(</span><span class="va">check_df_ct</span>, subject <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<p>Keep the following in mind when reading the plots for a ctsem
+model:</p>
+<ul>
+<li>
+<strong>Residuals.</strong> The uncertainty of a prediction depends
+on the time since the last observation, and is usually largest for a
+subject’s first observation. The spread of the residuals can therefore
+vary over time even if the model is correctly specified.</li>
+<li>
+<strong>Simulated data.</strong> For models with individual
+differences fitted with ctsem’s default optimization,
+<code>ctGenerateFromFit()</code> draws new values for the random
+effects. The simulated panel then shows a new person from the estimated
+population, so a difference in mean level from the observed series does
+not by itself indicate misfit.</li>
+</ul>
 </div>
 <div class="section level2">
 <h2 id="reference">Reference<a class="anchor" aria-label="anchor" href="#reference"></a>

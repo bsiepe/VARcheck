@@ -13,7 +13,8 @@ new_var_data(
   predicted,
   residuals,
   simulated = NULL,
-  var_names = NULL
+  var_names = NULL,
+  time = NULL
 )
 
 # S3 method for class 'var_data'
@@ -44,6 +45,15 @@ print(x, ...)
 
   Optional character vector of length \`p\` with variable names used as
   plot labels. Defaults to \`"V1"\`, \`"V2"\`, etc.
+
+- time:
+
+  Optional numeric vector or list of numeric vectors (one per subject)
+  with the measurement time of each row, sorted in increasing order
+  (ties are allowed). Convert dates with \`as.numeric()\`. Used for the
+  x-axis of the time-series panels, which is useful for unequally spaced
+  observations. Defaults to the row index. Does not affect the AR(1)
+  coefficient, which always compares consecutive rows.
 
 - x:
 
