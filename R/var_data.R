@@ -11,18 +11,25 @@
   }
 }
 
-.coerce_time <- function(x) {
-  if (is.numeric(x)) x <- list(x)
-  is_num_vec <- \(v) is.numeric(v) && length(dim(v)) < 2
-  if (!is.list(x) || !all(vapply(x, is_num_vec, logical(1)))) {
+.is_numeric_vector <- function(x) {
+  is.numeric(x) && !is.matrix(x)
+}
+
+.coerce_time <- function(time) {
+  if (.is_numeric_vector(time)) time <- list(time)
+
+  is_valid <- is.list(time) &&
+    all(vapply(time, .is_numeric_vector, logical(1)))
+  if (!is_valid) {
     stop(
       "`time` must be a numeric vector or a list of numeric vectors. ",
       "Convert dates with `as.numeric()`.",
       call. = FALSE
     )
   }
+
   # drops attributes such as ts, which ggplot2 cannot scale
-  lapply(x, as.numeric)
+  lapply(time, as.numeric)
 }
 
 .validate_time <- function(time, empirical) {
@@ -32,18 +39,25 @@
       call. = FALSE
     )
   }
+
   for (i in seq_along(time)) {
-    if (length(time[[i]]) != nrow(empirical[[i]])) {
+    time_i <- time[[i]]
+
+    if (length(time_i) != nrow(empirical[[i]])) {
       stop(
-        "`time` subject ", i,
-        " must have one value per row of `empirical`.",
+        "`time` subject ", i, " must have one value per row of `empirical`.",
         call. = FALSE
       )
     }
-    if (!all(is.finite(time[[i]])) || is.unsorted(time[[i]])) {
+    if (!all(is.finite(time_i))) {
       stop(
-        "`time` subject ", i,
-        " must be sorted in increasing order, with only finite values.",
+        "`time` subject ", i, " must not contain missing or infinite values.",
+        call. = FALSE
+      )
+    }
+    if (is.unsorted(time_i)) {
+      stop(
+        "`time` subject ", i, " must be sorted in increasing order.",
         call. = FALSE
       )
     }

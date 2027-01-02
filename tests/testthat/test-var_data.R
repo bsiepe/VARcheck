@@ -125,7 +125,7 @@ test_that("invalid time errors", {
   expect_error(new_var_data(m, m, m, time = c("a", "b", "c")), "numeric vector")
   expect_error(new_var_data(m, m, m, time = 1:2), "one value per row")
   expect_error(new_var_data(m, m, m, time = c(1, 3, 2)), "sorted")
-  expect_error(new_var_data(m, m, m, time = c(1, NA, 3)), "finite")
+  expect_error(new_var_data(m, m, m, time = c(1, NA, 3)), "missing or infinite")
   expect_error(new_var_data(m, m, m, time = matrix(1:3, 1)), "numeric vector")
   expect_error(new_var_data(m, m, m, time = Sys.Date() + 1:3), "as.numeric")
   expect_error(
