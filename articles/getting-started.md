@@ -259,10 +259,10 @@ plot_var_check(check_df_all, subject = 3)
 ## Using ctsem outputs
 
 If you fit a continuous-time model with
-[ctsem](https://cran.r-project.org/package=ctsem), `ctKalman()` returns
+[ctsem](https://cran.r-project.org/package=ctsem), `ctPredict()` returns
 the observed values, one-step-ahead predictions, and residuals in one
 long data frame. The code below reshapes them into one matrix per
-subject. Set `subjects` explicitly, because `ctKalman()` only returns
+subject. Set `subjects` explicitly, because `ctPredict()` only returns
 the first subject by default. With `timestep = "asdata"`, it returns
 estimates only at the observed time points instead of adding
 interpolated ones.
@@ -278,7 +278,7 @@ library(ctsem)
 
 idmap <- fit$setup$idmap
 ids   <- as.character(idmap$original)
-k     <- ctKalman(fit, subjects = ids, timestep = "asdata")
+k     <- ctPredict(fit, subjects = ids, timestep = "asdata")
 sim   <- ctGenerateFromFit(fit, nsamples = 1)$generated$Y
 vars  <- unique(k$Row[k$Element == "y"])
 ```

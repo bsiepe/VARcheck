@@ -284,10 +284,10 @@ later with <code>subject = i</code>.</p>
 <h2 id="using-ctsem-outputs">Using ctsem outputs<a class="anchor" aria-label="anchor" href="#using-ctsem-outputs"></a>
 </h2>
 <p>If you fit a continuous-time model with <a href="https://cran.r-project.org/package=ctsem" class="external-link">ctsem</a>,
-<code>ctKalman()</code> returns the observed values, one-step-ahead
+<code>ctPredict()</code> returns the observed values, one-step-ahead
 predictions, and residuals in one long data frame. The code below
 reshapes them into one matrix per subject. Set <code>subjects</code>
-explicitly, because <code>ctKalman()</code> only returns the first
+explicitly, because <code>ctPredict()</code> only returns the first
 subject by default. With <code>timestep = "asdata"</code>, it returns
 estimates only at the observed time points instead of adding
 interpolated ones.</p>
@@ -299,7 +299,7 @@ require small changes to the code.</p>
 <span></span>
 <span><span class="va">idmap</span> <span class="op">&lt;-</span> <span class="va">fit</span><span class="op">$</span><span class="va">setup</span><span class="op">$</span><span class="va">idmap</span></span>
 <span><span class="va">ids</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">idmap</span><span class="op">$</span><span class="va">original</span><span class="op">)</span></span>
-<span><span class="va">k</span>     <span class="op">&lt;-</span> <span class="fu">ctKalman</span><span class="op">(</span><span class="va">fit</span>, subjects <span class="op">=</span> <span class="va">ids</span>, timestep <span class="op">=</span> <span class="st">"asdata"</span><span class="op">)</span></span>
+<span><span class="va">k</span>     <span class="op">&lt;-</span> <span class="fu">ctPredict</span><span class="op">(</span><span class="va">fit</span>, subjects <span class="op">=</span> <span class="va">ids</span>, timestep <span class="op">=</span> <span class="st">"asdata"</span><span class="op">)</span></span>
 <span><span class="va">sim</span>   <span class="op">&lt;-</span> <span class="fu">ctGenerateFromFit</span><span class="op">(</span><span class="va">fit</span>, nsamples <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">$</span><span class="va">generated</span><span class="op">$</span><span class="va">Y</span></span>
 <span><span class="va">vars</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">k</span><span class="op">$</span><span class="va">Row</span><span class="op">[</span><span class="va">k</span><span class="op">$</span><span class="va">Element</span> <span class="op">==</span> <span class="st">"y"</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
 <p>Three short helpers extract the matrices and measurement times for a
