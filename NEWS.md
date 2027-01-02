@@ -1,3 +1,10 @@
+# VARcheck (development version)
+
+* `new_var_data()` gains an optional `time` argument with the measurement
+  times of each subject. `plot_var_check()` uses it for the x-axis of the
+  time-series panels, so unequally spaced observations are shown correctly.
+* The getting-started vignette now shows how to use ctsem outputs.
+
 # VARcheck 0.1.1
 
 * Fixed axis orientation in the scatter panel: predictions are now on the

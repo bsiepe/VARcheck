@@ -1,12 +1,11 @@
 # Builds the list of panel plots for a single variable.
 # Returns a named list of ggplot objects in the order they appear left-to-right.
 .plot_var_row <- function(
-    emp, pred, res, sim,
+    emp, pred, res, sim, time,
     panels, colors, base_theme,
     ylim_data, ylim_res,
     show_legend) {
-  n <- length(emp)
-  df <- data.frame(time = seq_len(n), emp = emp, pred = pred, res = res)
+  df <- data.frame(time = time, emp = emp, pred = pred, res = res)
   if (!is.null(sim)) df$sim <- sim
 
   out <- list()
